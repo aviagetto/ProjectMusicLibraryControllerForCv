@@ -1,0 +1,5 @@
+$kind: http-request
+name: Update artist
+url: "{{localurl}}/api/artist/1"
+method: PATCH
+order: 3025090587256530

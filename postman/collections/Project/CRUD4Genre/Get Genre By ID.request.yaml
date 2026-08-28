@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Genre By ID
+url: "{{localurl}}/api/genre/1"
+method: GET
+order: 2360235574082673

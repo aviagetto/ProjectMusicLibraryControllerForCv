@@ -1,0 +1,7 @@
+﻿services:
+  projectmusiclibrarycontroller:
+    image: projectmusiclibrarycontroller
+    build:
+      context: .
+      dockerfile: ProjectMusicLibraryController/Dockerfile
+

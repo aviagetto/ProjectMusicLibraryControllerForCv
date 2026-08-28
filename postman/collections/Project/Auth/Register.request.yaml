@@ -1,0 +1,12 @@
+$kind: http-request
+name: Register
+url: "{{localurl}}/api/auth/register"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "Username": "test",
+        "Password": "somePassword123"
+    }
+order: 1787921970935

@@ -1,0 +1,10 @@
+$kind: http-request
+name: Create Track
+url: "{{localurl}}/api/track"
+method: POST
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+order: 2585198054076582

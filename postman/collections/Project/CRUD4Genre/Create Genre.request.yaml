@@ -1,0 +1,11 @@
+$kind: http-request
+name: Create Genre
+url: "{{localurl}}/api/genre"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "alternative-metal"
+    }
+order: 2927312270208167

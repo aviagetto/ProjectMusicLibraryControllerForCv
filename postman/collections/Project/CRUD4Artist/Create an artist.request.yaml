@@ -1,0 +1,16 @@
+$kind: http-request
+name: Create an artist
+url: "{{localurl}}/api/artist"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "Radiohead",
+        "country": "UK"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 2414646475140406

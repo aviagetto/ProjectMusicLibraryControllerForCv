@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Artists
+url: "{{localurl}}/api/artist"
+method: GET
+order: 1787818323197

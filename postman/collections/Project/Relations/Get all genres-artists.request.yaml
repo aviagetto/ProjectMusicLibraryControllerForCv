@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get all genres/artists
+url: "{{localurl}}/api/relations/1/genres"
+method: GET
+order: 3687287339028306

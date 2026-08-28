@@ -1,0 +1,20 @@
+$kind: http-request
+name: Login
+url: "{{localurl}}/api/auth/login"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "Username": "test",
+        "Password": "somePassword123"
+    }
+auth:
+  type: bearer
+scripts:
+  - type: afterResponse
+    code: |-
+      const response = pm.response.json();
+      pm.environment.set("token", response.token);
+    language: text/javascript
+order: 3600993449067694

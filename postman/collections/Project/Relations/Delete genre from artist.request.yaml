@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{localurl}}/api/relations/1/genres/1"
+method: DELETE
+order: 2532619907245503

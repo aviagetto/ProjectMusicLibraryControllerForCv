@@ -1,0 +1,5 @@
+$kind: http-request
+name: Delete artist
+url: "{{localurl}}/api/artist/1"
+method: DELETE
+order: 4015479340556383
