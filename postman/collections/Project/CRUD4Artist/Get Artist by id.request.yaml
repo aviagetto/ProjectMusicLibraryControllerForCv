@@ -1,5 +1,5 @@
 $kind: http-request
 name: Get Artist by id
-url: "{{localurl}}/api/artist/1"
+url: "{{localurl}}/api/v1/artist/genre/1"
 method: GET
 order: 2272926990755076

@@ -1,5 +1,5 @@
 $kind: http-request
 name: Get Album by id
-url: "{{localurl}}/api/album/1"
+url: "{{localurl}}/api/v1/album/1"
 method: GET
 order: 48615724734964

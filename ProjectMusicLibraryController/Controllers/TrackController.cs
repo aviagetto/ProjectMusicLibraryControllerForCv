@@ -1,111 +1,66 @@
 using Microsoft.AspNetCore.Authorization;
-using ProjectMusicLibraryController.Controllers.Base;
-
-namespace ProjectMusicLibraryController.Controllers;
 using Microsoft.AspNetCore.Mvc;
-using ProjectMusicLibraryController.Entities;
 using ProjectMusicLibraryController.DTOs;
-using Microsoft.EntityFrameworkCore;
-using ProjectMusicLibraryController.Data;
+using ProjectMusicLibraryController.Controllers.Base;
+using Asp.Versioning;
+using ProjectMusicLibraryController.Interfaces;
+namespace ProjectMusicLibraryController.Controllers;
+
 [Authorize]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class TrackController : ApiControllerBase
 {
-    private readonly AppDbContext _context;
-    public TrackController(AppDbContext context)
+    private readonly ITrackService _trackService;
+
+    public TrackController(ITrackService trackService)
     {
-        _context = context;
+        _trackService = trackService;
     }
 
-    [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<List<TrackDTO.TrackResponseDTO>>> GetTracks()
-    {
-        var result = await _context.Tracks
-            .AsNoTracking()
-            .Include(a => a.Album)
-            .Select(b => new TrackDTO.TrackResponseDTO(
-                b.Id,
-                b.Title,
-                b.Duration,
-                b.TrackNumber,
-                b.AlbumId,
-                b.Album.Title
-            ))
-            .ToListAsync();
+    [HttpGet]   
+    public async Task<ActionResult<List<TrackDTO.TrackResponseDTO>>> GetTracks()    {
+        var result = await _trackService.GetAllTracksAsync();
         return Ok(result);
     }
 
-    [HttpGet("{id}")]
     [AllowAnonymous]
-    public async Task<ActionResult<TrackDTO.TrackResponseDTO>> GetTrack(int id)
-    {
-        var track = await _context.Tracks
-            .AsNoTracking()
-            .Include(a => a.Album)
-            .FirstOrDefaultAsync(i => i.Id == id);
-        if(track is null)
-            return NotFoundProblem("Track not found");
-        var dto = new TrackDTO.TrackResponseDTO(
-            track.Id,
-            track.Title,
-            track.Duration,
-            track.TrackNumber,
-            track.AlbumId,
-            track.Album.Title
-        );
-        return Ok(dto);
+    [HttpGet("{id}")]
+    public async Task<ActionResult<TrackDTO.TrackResponseDTO>> GetTrack(int id)   {
+        var dto = await _trackService.GetTrackAsync(id);
+        return dto is null ? NotFoundProblem("Track not found") : Ok(dto);
     }
 
     [HttpPost]
     public async Task<IActionResult> CreateTrack(TrackDTO.TrackCreateRequestDTO request)
     {
-        var albumExists = await _context.Albums.AnyAsync(a => a.Id == request.AlbumId);
-        if (!albumExists)
+        var dto = await _trackService.CreateTrackAsync(request);
+        if (dto is null)
             return NotFoundProblem("Album not found");
-        var track = new Track
-        {
-            Title = request.Title,
-            AlbumId = request.AlbumId,
-            TrackNumber = request.TrackNumber,
-            Duration = request.Duration,
-        };
-        _context.Add(track);
-        await _context.SaveChangesAsync();
-        var albumTitle = (await _context.Albums.FindAsync(track.AlbumId))!.Title;
-        var responseDto = new TrackDTO.TrackResponseDTO(
-            track.Id,
-            track.Title,
-            track.Duration,
-            track.TrackNumber,
-            track.AlbumId,
-            albumTitle
-        );
-        return CreatedAtAction(nameof(GetTrack), new { id = track.Id }, responseDto);
+        return CreatedAtAction(nameof(GetTrack), new { id = dto.Id }, dto);
+    }
+
+    [HttpPost("bulk")]
+    public async Task<IActionResult> BulkCreateTracks(List<TrackDTO.TrackCreateRequestDTO> request)
+    {
+        var result = await _trackService.CreateTracksAsync(request);
+        if (result is null)
+            return NotFoundProblem("One or more albums were not found");
+        return StatusCode(StatusCodes.Status201Created, result);
     }
 
     [HttpPatch("{id}")]
     public async Task<IActionResult> UpdateTrack(int id, TrackDTO.TrackUpdateRequestDTO request)
     {
-        var trackExists = await _context.Tracks.FindAsync(id);
-        if (trackExists is null)
-            return NotFoundProblem("Track not found");
-        trackExists.Title = request.Title;
-        trackExists.TrackNumber = request.TrackNumber;
-        trackExists.Duration = request.Duration;
-        trackExists.AlbumId = request.AlbumId;
-        _context.Update(trackExists);
-        await _context.SaveChangesAsync();
-        return NoContent();
+        var success = await _trackService.UpdateTrackAsync(id, request);
+        return success ? NoContent() : NotFoundProblem("Track not found");
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTrack(int id)
     {
-        var trackExists = await _context.Tracks.FindAsync(id);
-        if (trackExists is null)
-            return NotFoundProblem("Track not found");
-        _context.Remove(trackExists);
-        await _context.SaveChangesAsync();
-        return NoContent();
+        var sucess = await _trackService.DeleteTrackAsync(id);
+        return sucess ? NoContent() : NotFoundProblem("Track not found");
     }
 }

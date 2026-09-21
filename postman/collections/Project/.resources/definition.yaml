@@ -1,5 +1,5 @@
 $kind: collection
-name: Project
 variables:
   localurl: ""
   token: ""
+  tokenAdmin: ""

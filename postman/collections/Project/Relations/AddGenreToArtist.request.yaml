@@ -1,5 +1,5 @@
 $kind: http-request
 name: AddGenreToArtist
-url: "{{localurl}}/api/relations/1/genres/1"
+url: "{{localurl}}/api//relations/1/genres/1"
 method: POST
 order: 1787822065779

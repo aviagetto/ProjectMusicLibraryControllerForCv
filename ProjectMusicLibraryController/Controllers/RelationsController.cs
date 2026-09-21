@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using ProjectMusicLibraryController.Controllers.Base;
 using Microsoft.AspNetCore.Mvc;
@@ -5,9 +6,12 @@ using ProjectMusicLibraryController.Entities;
 using ProjectMusicLibraryController.DTOs;
 using Microsoft.EntityFrameworkCore;
 using ProjectMusicLibraryController.Data;
+
 namespace ProjectMusicLibraryController.Controllers;
 
 [Authorize]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class RelationsController : ApiControllerBase
 {
     private readonly AppDbContext _context;
@@ -17,7 +21,7 @@ public class RelationsController : ApiControllerBase
         _context = context;
     }
 
-    [HttpPost("/api/relations/{artistId}/genres/{genreId}")]
+    [HttpPost("{artistId}/genres/{genreId}")]
     public async Task<IActionResult> AddGenreToArtist(int artistId, int genreId)
     {
         var artist = await _context.Artists
@@ -44,7 +48,7 @@ public class RelationsController : ApiControllerBase
         return Ok(genreDtos);
     }
 
-    [HttpDelete("/api/relations/{artistId}/genres/{genreId}")]
+    [HttpDelete("{artistId}/genres/{genreId}")]
     public async Task<IActionResult> RemoveGenreFromArtist(int artistId, int genreId)
     {
         var artist = await _context.Artists
@@ -69,9 +73,10 @@ public class RelationsController : ApiControllerBase
         return Ok(genreDtos);
     }
 
-    [HttpGet("/api/relations/{artistId}/genres")]
+    [HttpGet("{artistId}/genres")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetGenreForArtist(int artistId, int genreId)    {
+    public async Task<IActionResult> GetGenreForArtist(int artistId)
+    {
         var artist = await _context.Artists
             .Include(a => a.Genres)
             .ThenInclude(g => g.Artists)
@@ -83,6 +88,4 @@ public class RelationsController : ApiControllerBase
             .ToList();
         return Ok(genreDtos);
     }
-
-
 }

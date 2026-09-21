@@ -1,6 +1,6 @@
 $kind: http-request
 name: Create Genre
-url: "{{localurl}}/api/genre"
+url: "{{localurl}}/api/v1/genre"
 method: POST
 body:
   type: json

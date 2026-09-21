@@ -1,6 +1,6 @@
 $kind: http-request
 name: Create an artist
-url: "{{localurl}}/api/artist"
+url: "{{localurl}}/api/v1/artist"
 method: POST
 body:
   type: json

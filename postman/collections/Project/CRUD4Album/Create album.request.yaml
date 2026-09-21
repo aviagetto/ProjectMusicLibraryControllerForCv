@@ -1,13 +1,16 @@
 $kind: http-request
-name: Create album
-url: "{{localurl}}/api/album"
+url: "{{localurl}}/api/v1/album"
 method: POST
 body:
   type: json
   content: |-
     {
-        "title": "White pony",
-        "artistid": "1",
-        "releasedate": "2000-06-20"
+        "title": "octane",
+        "artistid": "4",
+        "releasedate": "2026-01-23"
     }
+auth:
+  type: bearer
+  credentials:
+    token: "{{tokenAdmin}}"
 order: 183018899222894

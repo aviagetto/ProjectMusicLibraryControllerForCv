@@ -1,6 +1,6 @@
 $kind: http-request
 name: Create Track
-url: "{{localurl}}/api/track"
+url: "{{localurl}}/api/v1/track"
 method: POST
 body:
   type: json

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ProjectMusicLibraryController.DTOs;
 using ProjectMusicLibraryController.Entities;
 
@@ -9,20 +11,25 @@ public class TrackDTO
         TimeSpan? Duration,
         int TrackNumber,
         int AlbumId,
-        string? AlbumName);
+        string? AlbumTitle);
 
-    public record TrackCreateRequestDTO(
-        string? Title,
-        int AlbumId,
-        int TrackNumber,
-        TimeSpan? Duration
+    public class TrackCreateRequestDTO
+    {
+        [Required, StringLength(30, MinimumLength = 1)]
+        public string Title { get; set; } = string.Empty;
 
-    );
+        public int AlbumId { get; set; }
+
+        [Range(1, 999)]
+        public int TrackNumber { get; set; }
+
+        public TimeSpan? Duration { get; set; }
+    }
 
     public record TrackUpdateRequestDTO(
         string? Title,
-        int AlbumId,
-        int TrackNumber,
+        int? AlbumId,
+        int? TrackNumber,
         TimeSpan? Duration
     );
 }

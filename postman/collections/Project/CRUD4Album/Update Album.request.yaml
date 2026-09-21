@@ -1,5 +1,5 @@
 $kind: http-request
 name: Update Album
-url: "{{localurl}}/api/album/1"
+url: "{{localurl}}/api/v1/album/1"
 method: PATCH
 order: 1774510448377523

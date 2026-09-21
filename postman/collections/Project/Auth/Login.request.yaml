@@ -1,20 +1,25 @@
 $kind: http-request
-name: Login
-url: "{{localurl}}/api/auth/login"
+url: "{{localurl}}/api/v1/auth/login"
 method: POST
 body:
   type: json
   content: |-
     {
-        "Username": "test",
+        "Username": "testadmin",
         "Password": "somePassword123"
     }
 auth:
   type: bearer
+  credentials:
+    token: "{{tokenAdmin}}"
 scripts:
   - type: afterResponse
-    code: |-
+    code: |+
       const response = pm.response.json();
       pm.environment.set("token", response.token);
+
+      const response = pm.response.json();
+      pm.environment.set("tokenAdmin", response.token);
+
     language: text/javascript
 order: 3600993449067694

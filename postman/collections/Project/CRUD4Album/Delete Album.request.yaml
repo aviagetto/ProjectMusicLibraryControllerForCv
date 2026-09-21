@@ -1,4 +1,5 @@
 $kind: http-request
-url: "{{localurl}}/api/album/1"
+name: Delete Album
+url: "{{localurl}}/api/v1/album/1"
 method: DELETE
 order: 2913548568806267

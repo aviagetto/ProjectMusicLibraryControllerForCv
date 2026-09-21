@@ -1,4 +1,5 @@
 $kind: http-request
-url: "{{localurl}}/api/track"
+name: Get tracks
+url: "{{localurl}}/api/v1/track"
 method: GET
 order: 1787819018586

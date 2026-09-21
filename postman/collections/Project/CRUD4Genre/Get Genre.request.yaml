@@ -1,5 +1,5 @@
 $kind: http-request
 name: Get Genre
-url: "{{localurl}}/api/genre"
+url: "{{localurl}}/api/v1/genre"
 method: GET
 order: 1787819182742

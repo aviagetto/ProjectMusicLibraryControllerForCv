@@ -1,5 +1,5 @@
 $kind: http-request
 name: Update Track
-url: "{{localurl}}/api/track/1"
+url: "{{localurl}}/api/v1/track/1"
 method: PATCH
 order: 2753612498151796

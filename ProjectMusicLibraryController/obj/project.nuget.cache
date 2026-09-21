@@ -1,9 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "ap2OSqmrgnU=",
+  "dgSpecHash": "A79jZiyKTHU=",
   "success": true,
   "projectFilePath": "/Library/Projects C#/ProjectMusicLibraryController/ProjectMusicLibraryController/ProjectMusicLibraryController.csproj",
   "expectedPackageFiles": [
+    "/Users/aviagetto/.nuget/packages/asp.versioning.abstractions/10.2.1/asp.versioning.abstractions.10.2.1.nupkg.sha512",
+    "/Users/aviagetto/.nuget/packages/asp.versioning.http/10.2.1/asp.versioning.http.10.2.1.nupkg.sha512",
+    "/Users/aviagetto/.nuget/packages/asp.versioning.mvc/10.2.1/asp.versioning.mvc.10.2.1.nupkg.sha512",
     "/Users/aviagetto/.nuget/packages/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg.sha512",
     "/Users/aviagetto/.nuget/packages/microsoft.aspnetcore.authentication.jwtbearer/10.0.11/microsoft.aspnetcore.authentication.jwtbearer.10.0.11.nupkg.sha512",
     "/Users/aviagetto/.nuget/packages/microsoft.aspnetcore.identity/2.3.12/microsoft.aspnetcore.identity.2.3.12.nupkg.sha512",

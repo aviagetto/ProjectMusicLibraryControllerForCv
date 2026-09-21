@@ -1,5 +1,0 @@
-$kind: http-request
-name: New Request
-url: "{{localurl}}/api/genre/id"
-method: PATCH
-order: 3399728615805337
