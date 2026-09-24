@@ -5,7 +5,7 @@ using ProjectMusicLibraryController.Entities;
 
 public class AlbumDTO
 {
-    public record AlbumResponseDto(int Id,string? Title, string? ArtistName, List<string> Tracks, DateTime ReleaseDate);
+    public record AlbumResponseDto(int Id,string? Title, string? ArtistName, List<string> Tracks, DateTime ReleaseDate, int ArtistId);
     public class CreateAlbumRequestDTO
     {
         [Required, StringLength(30, MinimumLength = 5)]

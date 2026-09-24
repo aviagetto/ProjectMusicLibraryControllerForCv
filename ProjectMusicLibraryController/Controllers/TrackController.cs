@@ -33,6 +33,7 @@ public class TrackController : ApiControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateTrack(TrackDTO.TrackCreateRequestDTO request)
     {
         var dto = await _trackService.CreateTrackAsync(request);
@@ -42,6 +43,7 @@ public class TrackController : ApiControllerBase
     }
 
     [HttpPost("bulk")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> BulkCreateTracks(List<TrackDTO.TrackCreateRequestDTO> request)
     {
         var result = await _trackService.CreateTracksAsync(request);
@@ -51,6 +53,7 @@ public class TrackController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "User")]
     public async Task<IActionResult> UpdateTrack(int id, TrackDTO.TrackUpdateRequestDTO request)
     {
         var success = await _trackService.UpdateTrackAsync(id, request);
@@ -58,6 +61,7 @@ public class TrackController : ApiControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteTrack(int id)
     {
         var sucess = await _trackService.DeleteTrackAsync(id);

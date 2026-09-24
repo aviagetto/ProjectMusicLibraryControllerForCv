@@ -75,7 +75,8 @@ public class AlbumService : IAlbumService
             album.Title,
             album.Artist.Name,
             album.Tracks.Select(t => t.Title).ToList(),
-            album.ReleaseDate
+            album.ReleaseDate,
+            album.ArtistId
         );
     }
 }

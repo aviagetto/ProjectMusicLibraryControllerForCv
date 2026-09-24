@@ -35,6 +35,7 @@ public class AlbumController : ApiControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult> CreateAlbum(AlbumDTO.CreateAlbumRequestDTO request)
     {
         var dto = await _albumService.CreateAlbumAsync(request);
@@ -42,6 +43,7 @@ public class AlbumController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "User")]
     public async Task<IActionResult> UpdateAlbum(int id, AlbumDTO.UpdateAlbumRequestDTO request)
     {
         var success = await _albumService.UpdateAlbumAsync(id, request);
@@ -49,6 +51,7 @@ public class AlbumController : ApiControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteAlbum(int id)
     {
         var success = await _albumService.DeleteAlbumAsync(id);

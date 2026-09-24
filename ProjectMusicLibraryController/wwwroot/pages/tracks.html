@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script type="module" src="../js/mainForTracks.js"></script>
+    <link rel="stylesheet" href="../style/style.css">
+    <title>Tracks</title>
+</head>
+<body>
+  <div id="trackPage">
+    <h1>Tracks</h1>
+    <div id="track-list"></div>
+    <br>
+    <h3>Available Albums (id - title)</h3>
+    <div id="album-reference-list"></div>
+    <h2>Add / Edit Track</h2>
+    <form id="createTrackForm">
+      <input type="number" id="newTrackAlbumId" min="1" placeholder="Album Id" required />
+      <input id="newTrackTitle" type="text" placeholder="Title" required />
+      <input id="newTrackDuration" type="text" placeholder="00:00:00" required max="59" pattern="[0-9][0-9]-[0-5][0-9:[0-5][0-9]" />
+      <input id="newTrackNumber" type="number" placeholder="Track count in album" required />
+        <button type="submit">Save</button>
+    </form>
+  </div>
+  <a href="/index.html">Back to main page</a>
+</body>
+</html>

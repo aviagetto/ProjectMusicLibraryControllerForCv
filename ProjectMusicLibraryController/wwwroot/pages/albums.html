@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Albums</title>
+    <script type="module" src="../js/mainForAlbums.js"></script>
+    <link rel="stylesheet" href="../style/style.css">
+</head>
+<body>
+    <div id="albumPage">
+        <h1>Albums</h1>
+        <div id="album-list"></div>
+        <br>
+        <h3>Available Artists (id — name)</h3>
+        <div id="artist-reference-list"></div>
+        <h2>Add / Edit Album</h2>
+        <form id="createAlbumForm">
+            <input type="number" id="artistId" placeholder="Artist ID" required min="1"/>
+            <input id="newAlbumTitle" type="text" placeholder="Title" required />
+            <input id="newAlbumReleaseDate" type="date" placeholder="Country" required />
+            <button type="submit">Save</button>
+        </form>
+
+        <a href="/index.html">Back to main page</a>
+    </div>
+
+</body>
+</html>

@@ -35,6 +35,7 @@ public class GenreController : ApiControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateGenre(GenreDTO.GenreCreateRequestDTO request)
     {
         var dto = await _genreService.CreateGenreAsync(request);
@@ -42,6 +43,7 @@ public class GenreController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "User")]
     public async Task<IActionResult> UpdateGenre(int id, GenreDTO.GenreUpdateRequestDTO request)
     {
         var success = await _genreService.UpdateGenreAsync(id, request);
@@ -49,6 +51,7 @@ public class GenreController : ApiControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteGenre(int id)
     {
         var success = await _genreService.DeleteGenreAsync(id);

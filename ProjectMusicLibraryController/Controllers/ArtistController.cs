@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +36,7 @@ public class ArtistController : ApiControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult> CreateArtist(ArtistDTO.CreateArtistRequestDto request)
     {
         var dto = await _artistService.CreateArtistAsync(request);
@@ -42,6 +44,7 @@ public class ArtistController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "User")]
     public async Task<IActionResult> UpdateArtist(int id, ArtistDTO.UpdateArtistRequestDto request)
     {
         var success = await _artistService.UpdateArtistAsync(id, request);
@@ -49,6 +52,7 @@ public class ArtistController : ApiControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteArtist(int id)
     {
         var success = await _artistService.DeleteArtistAsync(id);

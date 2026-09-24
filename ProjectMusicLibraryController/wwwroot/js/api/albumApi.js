@@ -1,5 +1,5 @@
 import {API_BASE} from "./apiConfig.js";
-import {getToken} from "./authApi";
+import {getToken} from "./authApi.js";
 
 export async function getAlbums(){
     try {
@@ -24,7 +24,7 @@ export async function getAlbums(){
         console.log("error", error.message);
     }
 }
-export async function getAlbum(id){
+export async function getAlbumById(id){
     try {
         const response = await fetch(`${API_BASE}/album/${id}`, {
             method: "GET",
@@ -50,6 +50,7 @@ export async function getAlbum(id){
 export async function createAlbum(album) {
     try {
         const response = await fetch(`${API_BASE}/album`, {
+            method: "POST",
             headers: {
                 "Authorization": `Bearer ${getToken()}`,
                 "Content-type": "application/json"
@@ -88,7 +89,7 @@ export async function updateAlbum(id, album) {
 }
 export async function deleteAlbum(id) {
     try {
-        const response = await fetch(`${API_BASE}/artist/${id}`, {
+        const response = await fetch(`${API_BASE}/album/${id}`, {
             method: "DELETE",
             headers: {
                 "Authorization": `Bearer ${getToken()}`,
