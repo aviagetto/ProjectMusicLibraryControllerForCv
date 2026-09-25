@@ -1,0 +1,43 @@
+
+ #artist-list {
+    margin-right: auto;
+    margin-left: auto;
+    width: 300px;
+}
+#album-list {
+    width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+}
+h1 {
+    text-align: center;
+}
+#greeting {
+    text-align: center;
+}
+a {
+    text-decoration: none;
+    color: black;
+}
+a:hover {
+    color: green;
+}
+ .overlay {
+     position: fixed;
+     top: 0;
+     left: 0;
+     width: 100%;
+     height: 100%;
+     background: rgba(0, 0, 0, 0.3);
+     backdrop-filter: blur(5px);
+     display: flex;
+     align-items: center;
+     justify-content: center;
+ }
+
+ .modal {
+     background: white;
+     padding: 20px;
+     border-radius: 8px;
+     min-width: 300px;
+ }

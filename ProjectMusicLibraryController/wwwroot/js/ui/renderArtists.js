@@ -1,0 +1,28 @@
+export function renderArtists(artists) {
+    const container = document.querySelector("#artist-list");
+    container.innerHTML = "";
+    for (const artist of artists) {
+        const div = document.createElement("div");
+        div.style.border = "1px solid black";
+        div.style.textAlign = "center";
+        div.style.padding = "10px";
+        div.style.marginBottom = "8px";
+        div.textContent = `${artist.name} — ${artist.country} `;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.dataset.id = artist.id;
+        deleteBtn.classList.add("delete-btn")
+        deleteBtn.style.marginRight = "5px";
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.dataset.id = artist.id;
+        editBtn.classList.add("edit-btn")
+        editBtn.style.marginRight = "5px";
+        div.appendChild(editBtn);
+
+        div.appendChild(deleteBtn);
+        container.appendChild(div);
+    }
+}

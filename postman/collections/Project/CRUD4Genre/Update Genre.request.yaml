@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{localurl}}/api/v1/genre/id"
+method: PATCH
+order: 3399728615805337

@@ -1,0 +1,29 @@
+$kind: http-request
+name: Add Track Bulk
+url: "{{localurl}}/api/v1/track/bulk"
+method: POST
+body:
+  type: json
+  content: |-
+    [
+        {
+        "title": "back to school",
+        "albumId": "1",
+        "trackNumber": "1",
+        "duration": "00:03:57"
+
+        },
+        {
+            "title": "feticeira",
+            "albumId": "1",
+            "trackNumber": "2",
+            "duration": "00:03:09"
+        }
+
+
+    ]
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 4040697105559434

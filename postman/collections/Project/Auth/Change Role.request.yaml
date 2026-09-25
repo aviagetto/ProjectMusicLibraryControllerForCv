@@ -1,0 +1,15 @@
+$kind: http-request
+name: Change Role
+url: "{{localurl}}/api/v1/auth/users/1/role"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+        "role": "Admin"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 4404012333806561
