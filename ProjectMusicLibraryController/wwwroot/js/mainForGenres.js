@@ -31,13 +31,19 @@ let editingGenreId = null;
 document.querySelector("#genre-list").addEventListener("click", async function (event) {
     if (event.target.classList.contains("delete-btn")) {
         const id = event.target.dataset.id;
-        await deleteGenre(id);
+        const success = await deleteGenre(id);
+        if (!success) {
+            return;
+        }
         const genres = await getGenres();
         renderGenres(genres);
     }
     if (event.target.classList.contains("edit-btn")) {
         const id = event.target.dataset.id;
         const genre = await getGenreById(id);
+        if (genre === null) {
+            return
+        }
         document.querySelector("#newGenreName").value = genre.name;
         editingGenreId = id;
     }
@@ -50,9 +56,15 @@ form.addEventListener("submit", async function (event) {
     };
 
     if (editingGenreId === null) {
-        await createGenre(genre);
+        const result = await createGenre(genre);
+        if (!result) {
+            return;
+        }
     } else {
-        await updateGenre(editingGenreId, genre);
+        const result = await updateGenre(editingGenreId, genre);
+        if (!result) {
+            return;
+        }
         editingGenreId = null;
     }
 

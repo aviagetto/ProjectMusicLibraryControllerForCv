@@ -17,9 +17,6 @@ export async function getTracks() {
         if (!data || Object.keys(data).length === 0) {
             return [];
         }
-        if (!data || Object.keys(data).length === 0) {
-            return [];
-        }
         return data;
     } catch (error) {
         console.log("error", error.message);

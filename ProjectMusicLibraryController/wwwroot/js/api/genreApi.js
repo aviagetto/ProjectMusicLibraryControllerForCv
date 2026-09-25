@@ -11,17 +11,16 @@ export async function getGenres() {
             }
         });
         if (!response.ok) {
-            console.log(`Error fetching genres: ${response.status}`);
-            return null;
+        return [];
         }
         const data = await response.json();
         if (!data || Object.keys(data).length === 0) {
-            console.log(`Empty data from api: ${response.status}`);
-            return null;
+            return [];
         }
         return data;
-    } catch (error) {
+    }catch(error) {
         console.log("error", error.message);
+        return [];
     }
 }
 
@@ -46,6 +45,7 @@ export async function getGenreById(id) {
         return data;
     } catch (error) {
         console.log("error", error.message);
+        return null;
     }
 }
 
@@ -59,18 +59,22 @@ export async function createGenre(genre) {
             },
             body: JSON.stringify(genre)
         });
+        if (response.status === 401) {
+            alert("You are not authorized to create genre");
+            return false;
+        }
         if (response.status === 403) {
-            alert('You dont have permission to create');
-            return null;
+            alert('You dont have permission create to genre');
+            return false;
         }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("create genre failed!");
+            return false;
         }
-        const data = await response.json();
-        return data;
+        return await response.json();
     } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
 
@@ -84,17 +88,22 @@ export async function updateGenre(id, genre) {
             },
             body: JSON.stringify(genre)
         });
+        if (response.status === 401) {
+            alert("You are not authorized to update genre");
+            return false;
+        }
         if (response.status === 403) {
             alert('You dont have permission to update');
-            return null;
+            return false;
         }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("update genre failed!");
+           return false;
         }
         return true;
     } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
 
@@ -106,15 +115,21 @@ export async function deleteGenre(id) {
                 "Authorization": `Bearer ${getToken()}`,
             }
         });
+        if (response.status === 401) {
+            alert("You are not authorized to delete genre");
+            return false;
+        }
         if (response.status === 403) {
-            alert('You dont have permission to delete');
+            alert('You dont have permission to delete genre');
+            return false;
         }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("delete genre failed!");
+            return false;
         }
         return true
     } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
