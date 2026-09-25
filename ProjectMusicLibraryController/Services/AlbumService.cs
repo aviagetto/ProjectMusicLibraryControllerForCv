@@ -23,12 +23,6 @@ public class AlbumService : IAlbumService
         return albums.Select(MapToDto).ToList();
     }
 
-    public async Task<List<AlbumDTO.AlbumResponseDto>> GetAlbumsAsync()
-    {
-        var albums = await _repository.GetAllAsync();
-        return albums.Select(MapToDto).ToList();
-    }
-
     public async Task<AlbumDTO.AlbumResponseDto> CreateAlbumAsync(AlbumDTO.CreateAlbumRequestDTO request)
     {
         var album = new Album

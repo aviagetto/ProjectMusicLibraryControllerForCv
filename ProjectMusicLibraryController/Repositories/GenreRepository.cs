@@ -13,11 +13,13 @@ public class GenreRepository : IGenreRepository
 
     public async Task<Genre?> GetByIdAsync(int id) =>
         await _context.Genres
-            .FirstOrDefaultAsync(a => a.Id == id);
+            .Include(g => g.Artists)
+            .FirstOrDefaultAsync(g => g.Id == id);
 
     public async Task<List<Genre>> GetAllAsync() =>
         await _context.Genres
             .AsNoTracking()
+            .Include(g => g.Artists)
             .ToListAsync();
 
     public async Task AddAsync(Genre genre) =>

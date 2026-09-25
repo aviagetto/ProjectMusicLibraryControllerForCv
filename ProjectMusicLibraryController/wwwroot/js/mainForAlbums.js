@@ -1,4 +1,3 @@
-import { login } from "./api/authApi.js";
 import {
     getAlbums,
     createAlbum,
@@ -18,11 +17,10 @@ function renderArtistReference(artists) {
     }
 }
 async function mainForAlbums() {
-    await login("testadmin", "somePassword123");
     const albums = await getAlbums();
     renderAlbums(albums);
-    const artists = await getArtists();          // добавить
-    renderArtistReference(artists);                // добавить
+    const artists = await getArtists();
+    renderArtistReference(artists);
 }
 const form = document.querySelector("#createAlbumForm");
 let editingAlbumId = null;

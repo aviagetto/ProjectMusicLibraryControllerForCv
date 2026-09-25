@@ -22,6 +22,7 @@ public class RelationsController : ApiControllerBase
     }
 
     [HttpPost("{artistId}/genres/{genreId}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> AddGenreToArtist(int artistId, int genreId)
     {
         var artist = await _context.Artists
@@ -49,6 +50,7 @@ public class RelationsController : ApiControllerBase
     }
 
     [HttpDelete("{artistId}/genres/{genreId}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> RemoveGenreFromArtist(int artistId, int genreId)
     {
         var artist = await _context.Artists
@@ -74,7 +76,7 @@ public class RelationsController : ApiControllerBase
     }
 
     [HttpGet("{artistId}/genres")]
-    [AllowAnonymous]
+    [Authorize(Roles = "User,Admin")]
     public async Task<IActionResult> GetGenreForArtist(int artistId)
     {
         var artist = await _context.Artists

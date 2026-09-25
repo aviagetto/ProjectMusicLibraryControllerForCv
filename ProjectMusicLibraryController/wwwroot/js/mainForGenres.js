@@ -1,4 +1,3 @@
-import {login} from "./api/authApi.js"
 import {
     getGenres,
     getGenreById,
@@ -20,7 +19,6 @@ function renderArtistReference(artists) {
 }
 
 async function mainForGenres() {
-    await login("testadmin", "somePassword123");
     const genres = await getGenres();
     renderGenres(genres);
     const artists = await getArtists();

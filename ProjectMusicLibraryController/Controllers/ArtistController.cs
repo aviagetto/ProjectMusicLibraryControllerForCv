@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectMusicLibraryController.Constants;
 using ProjectMusicLibraryController.Controllers.Base;
 using ProjectMusicLibraryController.DTOs;
 using ProjectMusicLibraryController.Interfaces;
@@ -18,17 +19,17 @@ public class ArtistController : ApiControllerBase
     {
         _artistService = artistService;
     }
-
-    [AllowAnonymous]
+    
     [HttpGet("{id}")]
+    [Authorize(Roles="User,Admin")]
     public async Task<ActionResult<ArtistDTO.ArtistResponseDto>> GetArtist(int id)
     {
         var dto = await _artistService.GetArtistAsync(id);
         return dto is null ? NotFoundProblem("Artist not found") : Ok(dto);
     }
 
-    [AllowAnonymous]
     [HttpGet]
+    [Authorize(Roles = "User,Admin")]
     public async Task<ActionResult<List<ArtistDTO.ArtistResponseDto>>> GetArtists()
     {
         var result = await _artistService.GetArtistsAsync();
@@ -36,7 +37,7 @@ public class ArtistController : ApiControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> CreateArtist(ArtistDTO.CreateArtistRequestDto request)
     {
         var dto = await _artistService.CreateArtistAsync(request);
@@ -44,7 +45,7 @@ public class ArtistController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
-    [Authorize(Roles = "User")]
+    [Authorize(Roles = "User,Admin")]
     public async Task<IActionResult> UpdateArtist(int id, ArtistDTO.UpdateArtistRequestDto request)
     {
         var success = await _artistService.UpdateArtistAsync(id, request);

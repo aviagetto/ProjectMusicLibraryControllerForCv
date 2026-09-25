@@ -80,7 +80,7 @@ public class AuthController : ApiControllerBase
     }
 
     [HttpPatch("users/{id}/role")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateUserRole(int id, AuthDTO.UpdateRoleRequestDTO request)
     {
         var user = await _context.Users.FindAsync(id);

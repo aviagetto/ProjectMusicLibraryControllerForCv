@@ -59,9 +59,13 @@ export async function createGenre(genre) {
             },
             body: JSON.stringify(genre)
         });
+        if (response.status === 403) {
+            alert('You dont have permission to create');
+            return null;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("create track failed!");
+            throw new Error("create genre failed!");
         }
         const data = await response.json();
         return data;
@@ -80,6 +84,10 @@ export async function updateGenre(id, genre) {
             },
             body: JSON.stringify(genre)
         });
+        if (response.status === 403) {
+            alert('You dont have permission to update');
+            return null;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
             throw new Error("update genre failed!");
@@ -98,6 +106,9 @@ export async function deleteGenre(id) {
                 "Authorization": `Bearer ${getToken()}`,
             }
         });
+        if (response.status === 403) {
+            alert('You dont have permission to delete');
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
             throw new Error("delete genre failed!");

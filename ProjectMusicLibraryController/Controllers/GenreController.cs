@@ -19,15 +19,15 @@ public class GenreController : ApiControllerBase
         _genreService = genreService;
     }
 
-    [AllowAnonymous]
     [HttpGet("{id}")]
+    [Authorize(Roles = "User,Admin")]
     public async Task<ActionResult<GenreDTO.GenreResponseDTO>> GetGenre(int id)   {
         var dto = await _genreService.GetGenreAsync(id);
         return dto is null ? NotFoundProblem("Genre not found") : Ok(dto);
     }
 
-    [AllowAnonymous]
     [HttpGet]
+    [Authorize(Roles = "User,Admin")]
     public async Task<ActionResult<GenreDTO.GenreResponseDTO>> GetGenres()
     {
         var result = await _genreService.GetAllGenresAsync();
@@ -43,7 +43,7 @@ public class GenreController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
-    [Authorize(Roles = "User")]
+    [Authorize(Roles = "User,Admin")]
     public async Task<IActionResult> UpdateGenre(int id, GenreDTO.GenreUpdateRequestDTO request)
     {
         var success = await _genreService.UpdateGenreAsync(id, request);

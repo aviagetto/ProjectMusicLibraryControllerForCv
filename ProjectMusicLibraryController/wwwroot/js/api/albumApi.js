@@ -1,9 +1,9 @@
 import {API_BASE} from "./apiConfig.js";
 import {getToken} from "./authApi.js";
 
-export async function getAlbums(){
+export async function getAlbums() {
     try {
-        const response =await fetch(`${API_BASE}/album`, {
+        const response = await fetch(`${API_BASE}/album`, {
             method: "GET",
             headers: {
                 "Authorization": `Bearer ${getToken()}`,
@@ -11,20 +11,20 @@ export async function getAlbums(){
             }
         });
         if (!response.ok) {
-            console.log(`Error fetching albums: ${response.status}`);
-            return null;
+            return [];
         }
         const data = await response.json();
         if (!data || Object.keys(data).length === 0) {
-            console.log(`Empty data from api: ${response.status}`);
-            return null;
+            return [];
         }
         return data;
     } catch (error) {
         console.log("error", error.message);
+        return [];
     }
 }
-export async function getAlbumById(id){
+
+export async function getAlbumById(id) {
     try {
         const response = await fetch(`${API_BASE}/album/${id}`, {
             method: "GET",
@@ -33,11 +33,11 @@ export async function getAlbumById(id){
                 "Accept": "application/json"
             }
         });
+        const data = await response.json();
         if (!response.ok) {
             console.log(`Error fetching album: ${response.status}`);
             return null;
         }
-        const data = await response.json();
         if (!data || Object.keys(data).length === 0) {
             console.log(`Empty data from api: ${response.status}`);
             return null;
@@ -47,6 +47,7 @@ export async function getAlbumById(id){
         console.log("error", error.message);
     }
 }
+
 export async function createAlbum(album) {
     try {
         const response = await fetch(`${API_BASE}/album`, {
@@ -57,16 +58,26 @@ export async function createAlbum(album) {
             },
             body: JSON.stringify(album)
         });
+        if (response.status === 401) {
+            alert("You are not authorized to create album.");
+            return false;
+        }
+        if (response.status === 403) {
+            alert('You dont have permission to create');
+            return false;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("create album failed!");
+            return false;
         }
-        const data = await response.json();
-        return data;
+        return await response.json();
+
     } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
+
 export async function updateAlbum(id, album) {
     try {
         const response = await fetch(`${API_BASE}/album/${id}`, {
@@ -77,16 +88,25 @@ export async function updateAlbum(id, album) {
             },
             body: JSON.stringify(album)
         });
+        if (response.status === 401) {
+            alert("You are not authorized to update album.");
+            return false;
+        }
+        if (response.status === 403) {
+            alert('You dont have permission to update');
+            return false;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("update album failed!");
+            return false;
         }
         return true;
-    }
-    catch (error) {
+    } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
+
 export async function deleteAlbum(id) {
     try {
         const response = await fetch(`${API_BASE}/album/${id}`, {
@@ -95,13 +115,21 @@ export async function deleteAlbum(id) {
                 "Authorization": `Bearer ${getToken()}`,
             }
         });
+        if (response.status === 401) {
+            alert("You are not authorized to delete album.");
+            return false;
+        }
+        if (response.status === 403) {
+            alert('You dont have permission to delete');
+            return false;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("delete album failed!");
+            return false;
         }
         return true
-    }
-    catch (error) {
+    } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }

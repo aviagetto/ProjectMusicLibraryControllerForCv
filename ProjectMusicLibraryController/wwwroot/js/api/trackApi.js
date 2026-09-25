@@ -59,6 +59,10 @@ export async function createTrack(track) {
             },
             body: JSON.stringify(track)
         });
+        if (response.status === 403) {
+            alert('You dont have permission to create');
+            return null;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
             throw new Error("create track failed!");
@@ -79,9 +83,13 @@ export async function updateTrack(id, track) {
             },
             body: JSON.stringify(track)
         });
+        if (response.status === 403) {
+            alert('You dont have permission to update');
+            return null;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("update album failed!");
+            throw new Error("update track failed!");
         }
         return true;
     }
@@ -97,9 +105,13 @@ export async function deleteTrack(id) {
                 "Authorization": `Bearer ${getToken()}`,
             }
         });
+        if (response.status === 403) {
+            alert('You dont have permission to delete');
+            return null;
+        }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("delete album failed!");
+            throw new Error("delete track failed!");
         }
         return true
     }

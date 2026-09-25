@@ -1,4 +1,3 @@
-import {login} from "./api/authApi.js"
 import {
     getTracks,
     createTrack,
@@ -19,7 +18,6 @@ function renderAlbumReference(albums) {
     }
 }
 async function mainForTracks() {
-    await login("testadmin", "somePassword123");
     const tracks = await getTracks();
     renderTracks(tracks);
     const albums = await getAlbums();
@@ -39,7 +37,7 @@ document.querySelector("#track-list").addEventListener("click", async function(e
         const id = event.target.dataset.id;
         const track = await getTrackById(id);
         document.querySelector("#newTrackTitle").value = track.title;
-        document.querySelector("#newTrackNumber").value = track.number;
+        document.querySelector("#newTrackNumber").value = track.trackNumber;
         document.querySelector("#newTrackDuration").value = track.duration;
         document.querySelector("#newTrackAlbumId").value = track.albumId;
         editingTrackId = id;
@@ -62,6 +60,7 @@ form.addEventListener("submit", async function(event) {
     document.querySelector("#newTrackTitle").value = "";
     document.querySelector("#newTrackNumber").value = "";
     document.querySelector("#newTrackAlbumId").value ="";
+    document.querySelector("#newTrackDuration").value ="";
     const tracks =await getTracks();
     renderTracks(tracks);
 });

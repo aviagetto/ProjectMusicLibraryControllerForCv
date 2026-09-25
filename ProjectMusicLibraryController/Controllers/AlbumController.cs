@@ -18,16 +18,16 @@ public class AlbumController : ApiControllerBase
         _albumService = albumService;
     }
 
-    [AllowAnonymous]
     [HttpGet("{id}")]
+    [Authorize(Roles = "User,Admin")]
     public async Task<ActionResult<AlbumDTO.AlbumResponseDto>> GetAlbum(int id)
     {
         var dto = await _albumService.GetAlbumAsync(id);
         return dto is null ? NotFoundProblem("Album not found") : Ok(dto);
     }
 
-    [AllowAnonymous]
     [HttpGet]
+    [Authorize(Roles = "User,Admin")]
     public async Task<ActionResult<List<AlbumDTO.AlbumResponseDto>>> GetAlbums()
     {
         var result = await _albumService.GetAllAlbumsAsync();
@@ -43,7 +43,7 @@ public class AlbumController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
-    [Authorize(Roles = "User")]
+    [Authorize(Roles = "User,Admin")]
     public async Task<IActionResult> UpdateAlbum(int id, AlbumDTO.UpdateAlbumRequestDTO request)
     {
         var success = await _albumService.UpdateAlbumAsync(id, request);

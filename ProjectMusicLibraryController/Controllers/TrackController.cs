@@ -18,15 +18,15 @@ public class TrackController : ApiControllerBase
         _trackService = trackService;
     }
 
-    [AllowAnonymous]
     [HttpGet]   
+    [Authorize(Roles = "User,Admin")]
     public async Task<ActionResult<List<TrackDTO.TrackResponseDTO>>> GetTracks()    {
         var result = await _trackService.GetAllTracksAsync();
         return Ok(result);
     }
-
-    [AllowAnonymous]
+    
     [HttpGet("{id}")]
+    [Authorize(Roles = "User,Admin")]
     public async Task<ActionResult<TrackDTO.TrackResponseDTO>> GetTrack(int id)   {
         var dto = await _trackService.GetTrackAsync(id);
         return dto is null ? NotFoundProblem("Track not found") : Ok(dto);
@@ -53,7 +53,7 @@ public class TrackController : ApiControllerBase
     }
 
     [HttpPatch("{id}")]
-    [Authorize(Roles = "User")]
+    [Authorize(Roles = "User,Admin")]
     public async Task<IActionResult> UpdateTrack(int id, TrackDTO.TrackUpdateRequestDTO request)
     {
         var success = await _trackService.UpdateTrackAsync(id, request);
