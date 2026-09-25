@@ -29,13 +29,19 @@ let editingTrackId = null;
 document.querySelector("#track-list").addEventListener("click", async function(event) {
     if (event.target.classList.contains("delete-btn")) {
         const id = event.target.dataset.id;
-        await deleteTrack(id);
+        const success = await deleteTrack(id);
+        if (!success) {
+            return;
+        }
         const tracks = await getTracks();
         renderTracks(tracks);
     }
     if (event.target.classList.contains("edit-btn")) {
         const id = event.target.dataset.id;
         const track = await getTrackById(id);
+        if (track === null) {
+            return;
+        }
         document.querySelector("#newTrackTitle").value = track.title;
         document.querySelector("#newTrackNumber").value = track.trackNumber;
         document.querySelector("#newTrackDuration").value = track.duration;
@@ -48,13 +54,19 @@ form.addEventListener("submit", async function(event) {
     const track = {
         title: document.querySelector("#newTrackTitle").value,
         duration: document.querySelector("#newTrackDuration").value,
-        trackNumber: document.querySelector("#newTrackNumber").value,
-        albumId: document.querySelector("#newTrackAlbumId").value
+        trackNumber: Number(document.querySelector("#newTrackNumber").value),
+        albumId: Number(document.querySelector("#newTrackAlbumId").value)
     };
     if (editingTrackId === null) {
-        await createTrack(track);
+       const result = await createTrack(track);
+       if (!result) {
+           return;
+       }
     } else {
-        await updateTrack(editingTrackId,track);
+        const result = await updateTrack(editingTrackId,track);
+        if (!result) {
+            return;
+        }
         editingTrackId = null;
     }
     document.querySelector("#newTrackTitle").value = "";

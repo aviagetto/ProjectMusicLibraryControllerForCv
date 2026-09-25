@@ -5,8 +5,9 @@ import {
     updateAlbum,
     getAlbumById
 } from "./api/albumApi.js";
-import { renderAlbums } from "./ui/renderAlbums.js";
+import {renderAlbums} from "./ui/renderAlbums.js";
 import {getArtists} from "./api/artistApi.js";
+
 function renderArtistReference(artists) {
     const container = document.querySelector("#artist-reference-list");
     container.innerHTML = "";
@@ -16,23 +17,32 @@ function renderArtistReference(artists) {
         container.appendChild(div);
     }
 }
+
 async function mainForAlbums() {
     const albums = await getAlbums();
     renderAlbums(albums);
     const artists = await getArtists();
     renderArtistReference(artists);
 }
+
 const form = document.querySelector("#createAlbumForm");
 let editingAlbumId = null;
-document.querySelector("#album-list").addEventListener("click", async function(event) {
+document.querySelector("#album-list").addEventListener("click", async function (event) {
     if (event.target.classList.contains("delete-btn")) {
         const id = event.target.dataset.id;
-        await deleteAlbum(id);
+        const success = await deleteAlbum(id);
+        if (!success) {
+            return;
+        }
         const albums = await getAlbums();
-        renderAlbums(albums);    }
+        renderAlbums(albums);
+    }
     if (event.target.classList.contains("edit-btn")) {
         const id = event.target.dataset.id;
         const album = await getAlbumById(id);
+        if (album === null) {
+            return;
+        }
         document.querySelector("#newAlbumTitle").value = album.title;
         document.querySelector("#newAlbumReleaseDate").value =
             album.releaseDate.split("T")[0];
@@ -40,18 +50,24 @@ document.querySelector("#album-list").addEventListener("click", async function(e
         editingAlbumId = id;
     }
 });
-form.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async function (event) {
     event.preventDefault();
     const album = {
-        artistId: document.querySelector("#artistId").value,
+        artistId: Number(document.querySelector("#artistId").value),
         title: document.querySelector("#newAlbumTitle").value,
         releaseDate: document.querySelector("#newAlbumReleaseDate").value
     };
 
     if (editingAlbumId === null) {
-        await createAlbum(album);
+        const result = await createAlbum(album);
+        if (!result) {
+            return;
+        }
     } else {
-        await updateAlbum(editingAlbumId, album);
+        const result = await updateAlbum(editingAlbumId, album);
+        if (!result) {
+            return;
+        }
         editingAlbumId = null;
     }
     document.querySelector("#artistId").value = "";

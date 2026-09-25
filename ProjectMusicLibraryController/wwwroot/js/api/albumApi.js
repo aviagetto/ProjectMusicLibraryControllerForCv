@@ -33,11 +33,12 @@ export async function getAlbumById(id) {
                 "Accept": "application/json"
             }
         });
-        const data = await response.json();
         if (!response.ok) {
             console.log(`Error fetching album: ${response.status}`);
             return null;
         }
+        const data = await response.json();
+
         if (!data || Object.keys(data).length === 0) {
             console.log(`Empty data from api: ${response.status}`);
             return null;
@@ -45,6 +46,7 @@ export async function getAlbumById(id) {
         return data;
     } catch (error) {
         console.log("error", error.message);
+        return null;
     }
 }
 

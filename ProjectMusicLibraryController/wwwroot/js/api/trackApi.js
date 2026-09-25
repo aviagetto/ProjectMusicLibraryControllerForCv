@@ -11,18 +11,21 @@ export async function getTracks() {
             }
         });
         if (!response.ok) {
-            console.log(`Error fetching tracks: ${response.status}`);
-            return null;
+            return [];
         }
         const data = await response.json();
         if (!data || Object.keys(data).length === 0) {
-            console.log(`Empty data from api: ${response.status}`);
-            return null;
+            return [];
+        }
+        if (!data || Object.keys(data).length === 0) {
+            return [];
         }
         return data;
     } catch (error) {
         console.log("error", error.message);
+        return [];
     }
+
 }
 
 export async function getTrackById(id) {
@@ -46,6 +49,7 @@ export async function getTrackById(id) {
         return data;
     } catch (error) {
         console.log("error", error.message);
+        return null;
     }
 }
 
@@ -59,20 +63,25 @@ export async function createTrack(track) {
             },
             body: JSON.stringify(track)
         });
+        if (response.status === 401) {
+            alert("You are not authorized to create track.");
+            return false;
+        }
         if (response.status === 403) {
             alert('You dont have permission to create');
-            return null;
+            return false;
         }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("create track failed!");
+            return false;
         }
-        const data = await response.json();
-        return data;
+        return await response.json();
     } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
+
 export async function updateTrack(id, track) {
     try {
         const response = await fetch(`${API_BASE}/track/${id}`, {
@@ -83,20 +92,25 @@ export async function updateTrack(id, track) {
             },
             body: JSON.stringify(track)
         });
+        if (response.status === 401) {
+            alert("You are not authorized to update track.");
+            return false;
+        }
         if (response.status === 403) {
             alert('You dont have permission to update');
-            return null;
+            return false;
         }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("update track failed!");
+            return false;
         }
         return true;
-    }
-    catch (error) {
+    } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
+
 export async function deleteTrack(id) {
     try {
         const response = await fetch(`${API_BASE}/track/${id}`, {
@@ -105,17 +119,21 @@ export async function deleteTrack(id) {
                 "Authorization": `Bearer ${getToken()}`,
             }
         });
+        if (response.status === 401) {
+            alert("You are not authorized to delete track.");
+            return false;
+        }
         if (response.status === 403) {
             alert('You dont have permission to delete');
-            return null;
+            return false;
         }
         if (!response.ok) {
             console.log(`Error server: ${response.status}`);
-            throw new Error("delete track failed!");
+            return false;
         }
         return true
-    }
-    catch (error) {
+    } catch (error) {
         console.log("error", error.message);
+        return false;
     }
 }
