@@ -25,4 +25,24 @@ public abstract class ApiControllerBase : ControllerBase
             Status = StatusCodes.Status409Conflict
         });
     }
+
+    protected ObjectResult UnauthorizedProblem(string detail)
+    {
+        return Unauthorized(new ProblemDetails
+        {
+            Title = "Unauthorized Problem",
+            Detail = detail,
+            Status = StatusCodes.Status401Unauthorized
+        });
+    }
+
+    protected ObjectResult BadRequestProblem(string detail)
+    {
+        return BadRequest(new ProblemDetails
+        {
+            Title = "Bad Request",
+            Detail = detail,
+            Status = StatusCodes.Status400BadRequest
+        });
+    }
 }

@@ -41,7 +41,7 @@ public class RelationsController : ApiControllerBase
         // остальные два метода — по аналогии
     }
 
-    [HttpPost("{artistId}/genres/{genreId}")]
+    [HttpDelete("{artistId}/genres/{genreId}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> RemoveGenreFromArtistAsync(int artistId, int genreId)
     {
@@ -52,15 +52,18 @@ public class RelationsController : ApiControllerBase
             return NotFoundProblem("Genre not found");
         else if (result.Status == RelationsStatus.NotLinked)
             return ConflictProblem("Relation for these entities does not exists");
-        else 
+        else
             return Ok(result);
     }
 
-    [HttpGet("{artistId}/genres/{genreId}")]
-    [Authorize(Roles = "Admin, User")]
-    public async Task<IActionResult> GetGenresForArtistAsync(int artistId, int genreId)
+    [HttpGet("{artistId}/genres")]
+    [Authorize(Roles = "Admin,User")]
+    public async Task<IActionResult> GetGenresForArtistAsync(int artistId)
     {
-        var result = _relationsService.GetGenresForArtistAsync(artistId);
-        return Ok(result);
+        var result = await _relationsService.GetGenresForArtistAsync(artistId);
+        if (result.Status == RelationsStatus.ArtistNotFound)
+            return NotFoundProblem("Artist not found");
+        else
+            return Ok(result.Data);
     }
 }

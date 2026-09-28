@@ -20,9 +20,14 @@ export function renderArtists(artists) {
         editBtn.dataset.id = artist.id;
         editBtn.classList.add("edit-btn")
         editBtn.style.marginRight = "5px";
+        const genresDiv = document.createElement("div");
+        genresDiv.classList.add("artist-genres");
+        genresDiv.dataset.artistId = artist.id;
+        genresDiv.textContent = "Loading genres...";
         div.appendChild(editBtn);
 
         div.appendChild(deleteBtn);
+        div.appendChild(genresDiv);
         container.appendChild(div);
     }
 }

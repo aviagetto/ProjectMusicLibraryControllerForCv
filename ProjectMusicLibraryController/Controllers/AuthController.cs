@@ -1,17 +1,10 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 using Asp.Versioning;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using ProjectMusicLibraryController.Controllers.Base;
 using ProjectMusicLibraryController.DTOs;
-using ProjectMusicLibraryController.Entities;
-using ProjectMusicLibraryController.Constants;
-using ProjectMusicLibraryController.Data;
 using Microsoft.AspNetCore.Authorization;
+using ProjectMusicLibraryController.Interfaces;
+
 
 namespace ProjectMusicLibraryController.Controllers;
 
@@ -19,84 +12,39 @@ namespace ProjectMusicLibraryController.Controllers;
 [Route("api/v{version:apiVersion}/[controller]")]
 public class AuthController : ApiControllerBase
 {
-    private readonly AppDbContext _context;
-    private readonly IConfiguration _config;
+    private readonly IAuthService _authService;
 
-    public AuthController(AppDbContext context, IConfiguration config)
-    {
-        _context = context;
-        _config = config;
-    }
+    public AuthController(IAuthService authService) =>
+        _authService = authService;
+
 
     [HttpPost("register")]
     public async Task<IActionResult> RegisterUser(AuthDTO.RegisterRequestDTO registerRequest)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Username == registerRequest.Username.ToLower());
-        if (userExists)
-        {
-            return ConflictProblem("User already exists");
-        }
-
-        var user = new User { Username = registerRequest.Username.ToLower() };
-        var passwordHasher = new PasswordHasher<User>();
-        user.PasswordHash = passwordHasher.HashPassword(user, registerRequest.Password);
-
-        _context.Add(user);
-        await _context.SaveChangesAsync();
+        var dto = await _authService.RegisterUserAsync(registerRequest);
+        if (dto.Status == AuthStatus.UsernameTaken)
+            return ConflictProblem($"Username '{registerRequest.Username}' is already taken");
         return NoContent();
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(AuthDTO.LoginRequestDTO loginRequest)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == loginRequest.Username.ToLower());
-        if (user == null)
-            return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid credentials");
-        PasswordHasher<User> hasher = new PasswordHasher<User>();
-        var result = hasher.VerifyHashedPassword(user, user.PasswordHash, loginRequest.Password);
-        if (result == PasswordVerificationResult.Failed)
-            return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid credentials");
-
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.Username),
-            new Claim(ClaimTypes.Role, user.Role)
-        };
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
-        var cred = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-        var token = new JwtSecurityToken(
-            issuer: _config["Jwt:Issuer"],
-            audience: _config["Jwt:Audience"],
-            claims: claims,
-            expires: DateTime.UtcNow.AddHours(3),
-            signingCredentials: cred
-        );
-        var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
-        return Ok(new
-            { token = tokenString }
-        );
+        var dto = await _authService.LoginAsync(loginRequest);
+        if (dto.Status == AuthStatus.InvalidCredentials)
+            return UnauthorizedProblem("Invalid credentials");
+        return Ok(new {token = dto.Token});
     }
 
     [HttpPatch("users/{id}/role")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> UpdateUserRole(int id, AuthDTO.UpdateRoleRequestDTO request)
+    public async Task<IActionResult> UpdateUserRole(int id, AuthDTO.UpdateRoleRequestDTO updateRequest)
     {
-        var user = await _context.Users.FindAsync(id);
-        if (user is null)
-            return NotFoundProblem($"User with id {id} was not found");
-
-        if (request.Role != Roles.Admin && request.Role != Roles.User)
-            return BadRequest(new ProblemDetails
-            {
-                Title = "Invalid role",
-                Detail = $"Role must be either {Roles.Admin} or {Roles.User}",
-                Status = StatusCodes.Status400BadRequest
-            });
-
-        user.Role = request.Role;
-        await _context.SaveChangesAsync();
+        var dto = await _authService.UpdateRoleAsync(updateRequest, id);
+        if (dto.Status == AuthStatus.UserNotFound)
+            return NotFoundProblem("User not found");
+        if (dto.Status == AuthStatus.InvalidRole)
+            return BadRequestProblem("Invalid role");
         return NoContent();
     }
 }

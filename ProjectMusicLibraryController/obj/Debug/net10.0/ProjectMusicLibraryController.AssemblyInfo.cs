@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProjectMusicLibraryController")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+555c03d558a95a1edc364d20c5a88e0ef3f7fc93")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d4df6d2c180606c72ffb6b2814c4f175a7b75339")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProjectMusicLibraryController")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProjectMusicLibraryController")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
