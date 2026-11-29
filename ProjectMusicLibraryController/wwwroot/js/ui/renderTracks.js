@@ -8,11 +8,7 @@ export function renderTracks(tracks) {
     }
     for (const track of tracks) {
         const div = document.createElement("div");
-        div.style.border = "1px solid black";
-        div.style.textAlign = "center";
-        div.style.padding = "10px";
-        div.style.marginBottom = "8px";
-
+        div.classList.add("entity-card");
         const albumTitle = track.albumTitle || (track.album ? track.album.title : "Unknown Album");
             const titleDiv = document.createElement("div");
         titleDiv.textContent = `${track.title} - ${track.duration}(${albumTitle}), Album id - ${track.albumId}`;

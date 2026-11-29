@@ -42,6 +42,23 @@ logForm.addEventListener("submit", async function(event) {
     const username = document.getElementById("loginUsername").value;
     const password = document.getElementById("loginPassword").value;
 
+    const loginError = document.querySelector("#loginError");
+    loginError.textContent = "";
+
+    const result = await login(username, password);
+
+    if (!result.ok) {
+        loginError.textContent = result.message;
+        return;
+    }
+
+    const user = getCurrentUser();
+
+    overlay.style.display = "none";
+    logoutBtn.style.display = "block";
+    usernameToShow.style.display = "block";
+    usernameToShow.innerText = `Welcome, ${user.username}!`;
+
     const success = await login(username, password);
 
     if (success) {

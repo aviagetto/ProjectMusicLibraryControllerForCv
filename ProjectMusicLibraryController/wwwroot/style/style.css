@@ -41,3 +41,12 @@ a:hover {
      border-radius: 8px;
      min-width: 300px;
  }
+ .entity-card {
+     box-sizing: border-box;
+     width: 100%;
+     max-width: 420px;
+     margin: 0 auto 8px;
+     padding: 10px;
+     border: 1px solid black;
+     text-align: center;
+ }

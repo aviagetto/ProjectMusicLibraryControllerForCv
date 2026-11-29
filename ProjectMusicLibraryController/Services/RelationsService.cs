@@ -59,10 +59,10 @@ public class RelationsService : IRelationsService
         return new RelationsResult(RelationsStatus.Ok, MapGenres(artist));
     }
 
-    private static List<GenreDTO.GenreResponseDTO> MapGenres(Entities.Artist artist)
+    private static List<GenreDto.GenreResponseDTO> MapGenres(Entities.Artist artist)
     {
         return artist.Genres
-            .Select(g => new GenreDTO.GenreResponseDTO(g.Id, g.Name, g.Artists.Count))
+            .Select(g => new GenreDto.GenreResponseDTO(g.Id, g.Name, g.Artists.Count))
             .ToList();
     }
 }

@@ -7,7 +7,7 @@ import {
 } from "./api/artistApi.js";
 import {renderArtists} from "./ui/renderArtists.js";
 import {getGenresForArtist, addGenreToArtist, removeGenreFromArtist} from "./api/relationsApi.js";
-import {deleteGenre, getGenres} from "./api/genreApi.js";
+import {getGenres} from "./api/genreApi.js";
 
 async function loadGenresForAllArtists() {
     const allGenres = await getGenres();   // один раз загружаем полный список жанров
@@ -21,10 +21,13 @@ async function loadGenresForAllArtists() {
 }
 
 async function mainForArtists() {
+    await refreshArtists();
+}
+
+async function refreshArtists() {
     const artists = await getArtists();
     renderArtists(artists);
     await loadGenresForAllArtists();
-
 }
 
 const form = document.querySelector("#createArtistForm");
@@ -36,8 +39,7 @@ document.querySelector("#artist-list").addEventListener("click", async function 
         if (!success) {
             return;
         }
-        const artists = await getArtists();
-        renderArtists(artists);
+        await refreshArtists();
     }
     if (event.target.classList.contains("edit-btn")) {
         const id = event.target.dataset.id;
@@ -74,8 +76,7 @@ form.addEventListener("submit", async function (event) {
     document.querySelector("#newArtistName").value = "";
     document.querySelector("#newArtistCountry").value = "";
 
-    const artists = await getArtists();
-    renderArtists(artists);
+    await refreshArtists();
 });
 
 function renderArtistGenres(container, artistId, artistGenres, allGenres) {

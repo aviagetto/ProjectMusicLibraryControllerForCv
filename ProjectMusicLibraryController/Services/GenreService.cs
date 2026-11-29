@@ -8,21 +8,21 @@ public class GenreService : IGenreService
     private readonly IGenreRepository _repository;
 
     public GenreService(IGenreRepository repository) =>
-        _repository = repository;
+    _repository = repository;
 
-    public async Task<GenreDTO.GenreResponseDTO?> GetGenreAsync(int id)
+    public async Task<GenreDto.GenreResponseDTO?> GetGenreAsync(int id)
     {
         var genre = await _repository.GetByIdAsync(id);
         return genre is null ? null : MapToDto(genre);
     }
 
-    public async Task<List<GenreDTO.GenreResponseDTO>> GetAllGenresAsync()
+    public async Task<List<GenreDto.GenreResponseDTO>> GetAllGenresAsync()
     {
         var genres = await _repository.GetAllAsync();
         return genres.Select(MapToDto).ToList();
     }
 
-    public async Task<GenreDTO.GenreResponseDTO> CreateGenreAsync(GenreDTO.GenreCreateRequestDTO request)
+    public async Task<GenreDto.GenreResponseDTO?> CreateGenreAsync(GenreDto.GenreCreateRequestDTO? request)
     {
         var genre = new Genre
         {
@@ -33,30 +33,43 @@ public class GenreService : IGenreService
         return MapToDto(genre);
     }
 
-    public async Task<bool> UpdateGenreAsync(int id, GenreDTO.GenreUpdateRequestDTO request)
+    public async Task<GenreResult> UpdateGenreAsync(int id, GenreDto.GenreUpdateRequestDto? request)
     {
+        if (request is null)
+            return new  GenreResult(GenreStatus.InvalidRequest);
+        if (id <= 0)
+            return new  GenreResult(GenreStatus.InvalidId);
         var genre = await _repository.GetByIdAsync(id);
         if (genre is null)
-            return false;
-        if (request.Name is not null)
-            genre.Name = request.Name;
-        await _repository.SaveChangesAsync();
-        return true;
+            return new  GenreResult(GenreStatus.NotFound);
+        if (!request.Name.IsSpecified)
+            return new  GenreResult(GenreStatus.Ok);
+        if (request.Name.IsSpecified)
+        {
+            if (string.IsNullOrWhiteSpace(request.Name.Value))
+                return new GenreResult(GenreStatus.InvalidName);
+
+            genre.Name = request.Name.Value;
+        }
+        await  _repository.SaveChangesAsync();
+        return new  GenreResult(GenreStatus.Ok);
     }
 
-    public async Task<bool> DeleteGenreAsync(int id)
+    public async Task<GenreResult> DeleteGenreAsync(int id)
     {
+        if (id <= 0)
+            throw new ArgumentOutOfRangeException(nameof(id), "ID must be greater than 0");
         var genre = await _repository.GetByIdAsync(id);
         if (genre is null)
-            return false;
+            return new GenreResult(GenreStatus.NotFound);
         _repository.Remove(genre);
         await _repository.SaveChangesAsync();
-        return true;
+        return new GenreResult(GenreStatus.Ok);
     }
 
-    private static GenreDTO.GenreResponseDTO MapToDto(Genre genre)
+    private static GenreDto.GenreResponseDTO MapToDto(Genre genre)
     {
-        return new GenreDTO.GenreResponseDTO(
+        return new GenreDto.GenreResponseDTO(
             genre.Id,
             genre.Name,
             genre.Artists.Count

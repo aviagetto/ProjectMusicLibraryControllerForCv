@@ -1,9 +1,9 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectMusicLibraryController.DTOs;
 using ProjectMusicLibraryController.Controllers.Base;
+using Microsoft.AspNetCore.Mvc;
 using ProjectMusicLibraryController.Interfaces;
+using ProjectMusicLibraryController.DTOs;
 
 namespace ProjectMusicLibraryController.Controllers;
 [Authorize]
@@ -20,7 +20,7 @@ public class AlbumController : ApiControllerBase
 
     [HttpGet("{id}")]
     [Authorize(Roles = "User,Admin")]
-    public async Task<ActionResult<AlbumDTO.AlbumResponseDto>> GetAlbum(int id)
+    public async Task<ActionResult<AlbumDto.AlbumResponseDto>> GetAlbum(int id)
     {
         var dto = await _albumService.GetAlbumAsync(id);
         return dto is null ? NotFoundProblem("Album not found") : Ok(dto);
@@ -28,7 +28,7 @@ public class AlbumController : ApiControllerBase
 
     [HttpGet]
     [Authorize(Roles = "User,Admin")]
-    public async Task<ActionResult<List<AlbumDTO.AlbumResponseDto>>> GetAlbums()
+    public async Task<ActionResult<List<AlbumDto.AlbumResponseDto>>> GetAlbums()
     {
         var result = await _albumService.GetAllAlbumsAsync();
         return Ok(result);
@@ -36,7 +36,7 @@ public class AlbumController : ApiControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult> CreateAlbum(AlbumDTO.CreateAlbumRequestDTO request)
+    public async Task<ActionResult> CreateAlbum(AlbumDto.CreateAlbumRequestDto request)
     {
         var dto = await _albumService.CreateAlbumAsync(request);
         return CreatedAtAction(nameof(GetAlbum), new { id = dto.Id }, dto);
@@ -44,17 +44,42 @@ public class AlbumController : ApiControllerBase
 
     [HttpPatch("{id}")]
     [Authorize(Roles = "User,Admin")]
-    public async Task<IActionResult> UpdateAlbum(int id, AlbumDTO.UpdateAlbumRequestDTO request)
+    public async Task<IActionResult> UpdateAlbum(int id, AlbumDto.UpdateAlbumRequestDto request)
     {
-        var success = await _albumService.UpdateAlbumAsync(id, request);
-        return success ? NoContent() : NotFoundProblem("Album not found");
+        
+        var result = await _albumService.UpdateAlbumAsync(id, request);
+        if (result.Status == AlbumStatus.InvalidArtistId)
+            return BadRequestProblem("Invalid artist ID");
+        if (result.Status == AlbumStatus.InvalidId)
+            return BadRequestProblem("Invalid album ID");
+        if (result.Status == AlbumStatus.InvalidRequest)
+            return BadRequestProblem("Invalid request");
+        if (result.Status == AlbumStatus.NotFound)
+            return NotFoundProblem("Album not found");
+        if (result.Status == AlbumStatus.ArtistNotFound)
+            return BadRequestProblem("Artist not found");
+        if (result.Status == AlbumStatus.InvalidTitle)
+            return BadRequestProblem("Invalid title");
+        if (result.Status == AlbumStatus.InvalidReleaseDate)
+            return BadRequestProblem("Invalid release date");
+        return NoContent();
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteAlbum(int id)
     {
-        var success = await _albumService.DeleteAlbumAsync(id);
-        return success ? NoContent() : NotFoundProblem("Album not found");
+        var result = await _albumService.DeleteAlbumAsync(id);
+        if (result.Status == AlbumStatus.NotFound)
+            return NotFoundProblem("Album not found");
+        if (result.Status == AlbumStatus.ArtistNotFound)
+            return BadRequestProblem("Artist not found");
+        if (result.Status == AlbumStatus.InvalidTitle)
+            return BadRequestProblem("Invalid title");
+        if (result.Status == AlbumStatus.InvalidReleaseDate)
+            return BadRequestProblem("Invalid release date");
+        if (result.Status == AlbumStatus.InvalidId)
+            return BadRequestProblem("Invalid album ID");
+        return NoContent();
     }
 }

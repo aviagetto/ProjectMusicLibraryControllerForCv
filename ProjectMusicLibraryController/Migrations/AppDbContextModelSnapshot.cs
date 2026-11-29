@@ -45,14 +45,13 @@ namespace ProjectMusicLibraryController.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ArtistId")
+                    b.Property<int?>("ArtistId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("ReleaseDate")
+                    b.Property<DateTime?>("ReleaseDate")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Title")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -89,7 +88,7 @@ namespace ProjectMusicLibraryController.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AlbumId")
+                    b.Property<int?>("AlbumId")
                         .HasColumnType("integer");
 
                     b.Property<TimeSpan?>("Duration")
@@ -99,7 +98,7 @@ namespace ProjectMusicLibraryController.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("TrackNumber")
+                    b.Property<int?>("TrackNumber")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -170,9 +169,7 @@ namespace ProjectMusicLibraryController.Migrations
                 {
                     b.HasOne("ProjectMusicLibraryController.Entities.Artist", "Artist")
                         .WithMany("Albums")
-                        .HasForeignKey("ArtistId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ArtistId");
 
                     b.Navigation("Artist");
                 });
@@ -181,9 +178,7 @@ namespace ProjectMusicLibraryController.Migrations
                 {
                     b.HasOne("ProjectMusicLibraryController.Entities.Album", "Album")
                         .WithMany("Tracks")
-                        .HasForeignKey("AlbumId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("AlbumId");
 
                     b.Navigation("Album");
                 });

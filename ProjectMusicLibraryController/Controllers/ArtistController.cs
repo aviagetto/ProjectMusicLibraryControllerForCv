@@ -1,13 +1,12 @@
-using System.ComponentModel.DataAnnotations;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
+using ProjectMusicLibraryController.Controllers.Base;
 using Microsoft.AspNetCore.Mvc;
 using ProjectMusicLibraryController.Constants;
-using ProjectMusicLibraryController.Controllers.Base;
-using ProjectMusicLibraryController.DTOs;
 using ProjectMusicLibraryController.Interfaces;
-namespace ProjectMusicLibraryController.Controllers;
+using ProjectMusicLibraryController.DTOs;
 
+namespace ProjectMusicLibraryController.Controllers;
 [Authorize]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
@@ -22,7 +21,7 @@ public class ArtistController : ApiControllerBase
     
     [HttpGet("{id}")]
     [Authorize(Roles="User,Admin")]
-    public async Task<ActionResult<ArtistDTO.ArtistResponseDto>> GetArtist(int id)
+    public async Task<ActionResult<ArtistDto.ArtistResponseDto>> GetArtist(int id)
     {
         var dto = await _artistService.GetArtistAsync(id);
         return dto is null ? NotFoundProblem("Artist not found") : Ok(dto);
@@ -30,7 +29,7 @@ public class ArtistController : ApiControllerBase
 
     [HttpGet]
     [Authorize(Roles = "User,Admin")]
-    public async Task<ActionResult<List<ArtistDTO.ArtistResponseDto>>> GetArtists()
+    public async Task<ActionResult<List<ArtistDto.ArtistResponseDto>>> GetArtists()
     {
         var result = await _artistService.GetArtistsAsync();
         return Ok(result);
@@ -38,7 +37,7 @@ public class ArtistController : ApiControllerBase
 
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<ActionResult> CreateArtist(ArtistDTO.CreateArtistRequestDto request)
+    public async Task<ActionResult> CreateArtist(ArtistDto.CreateArtistRequestDto request)
     {
         var dto = await _artistService.CreateArtistAsync(request);
         return CreatedAtAction(nameof(GetArtist), new { id = dto.Id }, dto);
@@ -46,17 +45,36 @@ public class ArtistController : ApiControllerBase
 
     [HttpPatch("{id}")]
     [Authorize(Roles = "User,Admin")]
-    public async Task<IActionResult> UpdateArtist(int id, ArtistDTO.UpdateArtistRequestDto request)
+    public async Task<IActionResult> UpdateArtist(int id, ArtistDto.UpdateArtistRequestDto request)
     {
-        var success = await _artistService.UpdateArtistAsync(id, request);
-        return success ? NoContent() : NotFoundProblem("Artist not found");
+        var result =  await _artistService.UpdateArtistAsync(id, request);
+        if (result.Status == ArtistStatus.NotFound)
+            return NotFoundProblem("Album not found");
+        if (result.Status == ArtistStatus.InvalidId)
+            return BadRequestProblem("Invalid Id");
+        if(result.Status == ArtistStatus.InvalidRequest)
+            return BadRequestProblem("Invalid request");
+        if (result.Status == ArtistStatus.InvalidName)
+            return BadRequestProblem("Invalid title");
+        if (result.Status == ArtistStatus.InvalidCountry)
+            return BadRequestProblem("Invalid release date");
+        return NoContent();
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteArtist(int id)
     {
-        var success = await _artistService.DeleteArtistAsync(id);
-        return success ? NoContent() : NotFoundProblem("Artist not found");
+        var result = await _artistService.DeleteArtistAsync(id);
+        
+        if (result.Status == ArtistStatus.InvalidId)
+            return BadRequestProblem("Invalid artist ID");
+        if (result.Status == ArtistStatus.NotFound)
+            return NotFoundProblem("Album not found");
+        if (result.Status == ArtistStatus.InvalidName)
+            return BadRequestProblem("Invalid title");
+        if (result.Status == ArtistStatus.InvalidCountry)
+            return BadRequestProblem("Invalid release date");
+        return NoContent();
     }
 }

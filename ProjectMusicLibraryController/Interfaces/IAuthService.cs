@@ -4,9 +4,9 @@ namespace ProjectMusicLibraryController.Interfaces;
 
 public interface IAuthService
 {
-     Task<AuthResult> RegisterUserAsync(AuthDTO.RegisterRequestDTO registerRequest);
-     Task<AuthResult> LoginAsync(AuthDTO.LoginRequestDTO loginRequest);
-     Task<AuthResult> UpdateRoleAsync(AuthDTO.UpdateRoleRequestDTO updateRoleRequest, int userId);
+     Task<AuthResult> RegisterUserAsync(AuthDto.RegisterRequestDTO registerRequest);
+     Task<AuthResult> LoginAsync(AuthDto.LoginRequestDTO loginRequest);
+     Task<AuthResult> UpdateRoleAsync(AuthDto.UpdateRoleRequestDTO updateRoleRequest, int userId);
 
 
 }

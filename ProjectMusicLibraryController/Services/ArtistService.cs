@@ -1,7 +1,5 @@
-// Services/ArtistService.cs
 using ProjectMusicLibraryController.DTOs;
 using ProjectMusicLibraryController.Entities;
-using ProjectMusicLibraryController.Repositories;
 using ProjectMusicLibraryController.Interfaces;
 
 namespace ProjectMusicLibraryController.Services;
@@ -15,19 +13,19 @@ public class ArtistService : IArtistService
         _repository = repository;
     }
 
-    public async Task<ArtistDTO.ArtistResponseDto?> GetArtistAsync(int id)
+    public async Task<ArtistDto.ArtistResponseDto?> GetArtistAsync(int id)
     {
         var artist = await _repository.GetByIdAsync(id);
         return artist is null ? null : MapToDto(artist);
     }
 
-    public async Task<List<ArtistDTO.ArtistResponseDto>> GetArtistsAsync()
+    public async Task<List<ArtistDto.ArtistResponseDto>> GetArtistsAsync()
     {
         var artists = await _repository.GetAllAsync();
         return artists.Select(MapToDto).ToList();
     }
 
-    public async Task<ArtistDTO.ArtistResponseDto> CreateArtistAsync(ArtistDTO.CreateArtistRequestDto request)
+    public async Task<ArtistDto.ArtistResponseDto> CreateArtistAsync(ArtistDto.CreateArtistRequestDto request)
     {
         var artist = new Artist
         {
@@ -39,35 +37,61 @@ public class ArtistService : IArtistService
         return MapToDto(artist);
     }
 
-    public async Task<bool> UpdateArtistAsync(int id, ArtistDTO.UpdateArtistRequestDto request)
+    public async Task<ArtistResult> UpdateArtistAsync(int id, ArtistDto.UpdateArtistRequestDto? request)
     {
+        if (request is null)
+            return new ArtistResult(ArtistStatus.InvalidRequest);
+        if (id <= 0)
+            return new ArtistResult(ArtistStatus.InvalidId);
         var artist = await _repository.GetByIdAsync(id);
+        
         if (artist is null)
-            return false;
+            return new ArtistResult(ArtistStatus.NotFound);
+        if (!request.Name.IsSpecified &&
+            !request.Country.IsSpecified)
+        {
+            return new ArtistResult(ArtistStatus.Ok);
+        }
+        if (request.Name.IsSpecified)
+        {
+            if (string.IsNullOrWhiteSpace(request.Name.Value))
+                return new ArtistResult(ArtistStatus.InvalidName);
+        }
 
-        if (request.Name is not null)
-            artist.Name = request.Name;
-        if (request.Country is not null)
-            artist.Country = request.Country;
+        if (request.Country.IsSpecified)
+        {
+            if (request.Country.Value != null &&
+                string.IsNullOrWhiteSpace(request.Country.Value))
+            {
+                return new ArtistResult(ArtistStatus.InvalidCountry);
+            }
+        }
+        if (request.Name.IsSpecified)
+            artist.Name = request.Name.Value;
 
+        if (request.Country.IsSpecified)
+            artist.Country = request.Country.Value;
         await _repository.SaveChangesAsync();
-        return true;
+        return new ArtistResult(ArtistStatus.Ok);
     }
 
-    public async Task<bool> DeleteArtistAsync(int id)
+    public async Task<ArtistResult> DeleteArtistAsync(int id)
     {
+        
+        if (id <= 0)
+            return new ArtistResult(ArtistStatus.InvalidId);
         var artist = await _repository.GetByIdAsync(id);
         if (artist is null)
-            return false;
-
+            return new ArtistResult(ArtistStatus.NotFound);
+        
         _repository.Remove(artist);
         await _repository.SaveChangesAsync();
-        return true;
+        return new ArtistResult(ArtistStatus.Ok);
     }
 
-    private static ArtistDTO.ArtistResponseDto MapToDto(Artist artist)
+    private static ArtistDto.ArtistResponseDto MapToDto(Artist artist)
     {
-        return new ArtistDTO.ArtistResponseDto(
+        return new ArtistDto.ArtistResponseDto(
             artist.Id,
             artist.Name,
             artist.Country,

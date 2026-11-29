@@ -12,11 +12,7 @@ export function renderGenres(genres) {
 
     for (const genre of genres) {
         const div = document.createElement("div");
-
-        div.style.border = "1px solid black";
-        div.style.textAlign = "center";
-        div.style.padding = "10px";
-        div.style.marginBottom = "8px";
+        div.classList.add("entity-card");
 
         const titleDiv = document.createElement("div");
         titleDiv.innerText = `${genre.name} - ${genre.artistCount} artists`;

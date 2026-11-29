@@ -8,16 +8,19 @@ export async function login(username, password) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(userData)
         });
-        if (response.ok) {
-            const data = await response.json();
-            localStorage.setItem("authToken", data.token);
-            return data;
+        if (response.status === 401) {
+            return { ok: false, message: "Wrong username or password" };
         }
-        else {
-            throw new Error("authorisation failed!");
+
+        if (!response.ok) {
+            return { ok: false, message: "Could not sign in. Please try again later." };
         }
+
+        const data = await response.json();
+        localStorage.setItem("authToken", data.token);
+        return { ok: true };
     } catch (error) {
-        console.log("error", error.message);
+        return { ok: false, message: "Unable to connect to the server." };
     }
 }
 export function getToken() {

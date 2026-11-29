@@ -8,6 +8,6 @@ public interface IRelationsService
     Task<RelationsResult> GetGenresForArtistAsync(int artistId);
 }
 
-public enum RelationsStatus { Ok, ArtistNotFound, GenreNotFound, AlreadyLinked, NotLinked }
+public enum RelationsStatus { Ok, ArtistNotFound, GenreNotFound, AlreadyLinked, NotLinked, InvalidIds, InvalidArtistId }
 
-public record RelationsResult(RelationsStatus Status, List<GenreDTO.GenreResponseDTO>? Data = null, int? ConflictId = null);
+public record RelationsResult(RelationsStatus Status, List<GenreDto.GenreResponseDTO>? Data = null, int? ConflictId = null);

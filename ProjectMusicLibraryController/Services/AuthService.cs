@@ -21,7 +21,7 @@ public class AuthService : IAuthService
         _configuration = configuration;
     }
 
-    public async Task<AuthResult> RegisterUserAsync(AuthDTO.RegisterRequestDTO registerRequest)
+    public async Task<AuthResult> RegisterUserAsync(AuthDto.RegisterRequestDTO registerRequest)
     {
         var userExists = await _authRepository.GetUserByUsernameAsync(registerRequest.Username.ToLower());
         if (userExists != null)
@@ -34,7 +34,7 @@ public class AuthService : IAuthService
         return new AuthResult(AuthStatus.Ok);
     }
 
-    public async Task<AuthResult> LoginAsync(AuthDTO.LoginRequestDTO loginRequest)
+    public async Task<AuthResult> LoginAsync(AuthDto.LoginRequestDTO loginRequest)
     {
         var user = await _authRepository.GetUserByUsernameAsync(loginRequest.Username.ToLower());
         if (user == null)
@@ -62,7 +62,7 @@ public class AuthService : IAuthService
         return new AuthResult(AuthStatus.Ok, tokenString);
     }
 
-    public async Task<AuthResult> UpdateRoleAsync(AuthDTO.UpdateRoleRequestDTO updateRoleRequest, int userId)
+    public async Task<AuthResult> UpdateRoleAsync(AuthDto.UpdateRoleRequestDTO updateRoleRequest, int userId)
     {
         var user = await _authRepository.GetUserByIdAsync(userId);
         if (user is null)

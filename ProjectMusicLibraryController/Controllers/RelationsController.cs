@@ -2,11 +2,6 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using ProjectMusicLibraryController.Controllers.Base;
 using Microsoft.AspNetCore.Mvc;
-using ProjectMusicLibraryController.Entities;
-using ProjectMusicLibraryController.DTOs;
-using Microsoft.EntityFrameworkCore;
-using ProjectMusicLibraryController.Data;
-using ProjectMusicLibraryController.Services;
 using ProjectMusicLibraryController.Interfaces;
 
 namespace ProjectMusicLibraryController.Controllers;
@@ -27,6 +22,10 @@ public class RelationsController : ApiControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> AddGenreToArtist(int artistId, int genreId)
     {
+        if (artistId <= 0)
+            return BadRequestProblem("Artist ID must be greater than 0");
+        if (genreId <= 0)
+            return BadRequestProblem("Genre ID must be greater than 0");
         var result = await _relationsService.AddGenreToArtistAsync(artistId, genreId);
         if (result.Status == RelationsStatus.ArtistNotFound)
             return NotFoundProblem("Artist not found");
@@ -36,15 +35,16 @@ public class RelationsController : ApiControllerBase
             return ConflictProblem("Already linked");
         else
             return Ok(result);
-        // тут разбери result.Status по каждому кейсу (ArtistNotFound → NotFoundProblem, AlreadyLinked → ConflictProblem, Ok → Ok(result.Data))
-
-        // остальные два метода — по аналогии
     }
 
     [HttpDelete("{artistId}/genres/{genreId}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> RemoveGenreFromArtistAsync(int artistId, int genreId)
     {
+        if (artistId <= 0)
+            return BadRequestProblem("Artist ID must be greater than 0");
+        if (genreId <= 0)
+            return BadRequestProblem("Genre ID must be greater than 0");
         var result = await _relationsService.RemoveGenreFromArtistAsync(artistId, genreId);
         if (result.Status == RelationsStatus.ArtistNotFound)
             return NotFoundProblem("Artist not found");
@@ -60,6 +60,8 @@ public class RelationsController : ApiControllerBase
     [Authorize(Roles = "Admin,User")]
     public async Task<IActionResult> GetGenresForArtistAsync(int artistId)
     {
+        if (artistId <= 0)
+            return BadRequestProblem("Artist ID must be greater than 0");
         var result = await _relationsService.GetGenresForArtistAsync(artistId);
         if (result.Status == RelationsStatus.ArtistNotFound)
             return NotFoundProblem("Artist not found");

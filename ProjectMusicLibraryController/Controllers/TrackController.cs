@@ -8,6 +8,7 @@ namespace ProjectMusicLibraryController.Controllers;
 
 [Authorize]
 [ApiVersion("1.0")]
+[ApiController]
 [Route("api/v{version:apiVersion}/[controller]")]
 public class TrackController : ApiControllerBase
 {
@@ -20,21 +21,21 @@ public class TrackController : ApiControllerBase
 
     [HttpGet]   
     [Authorize(Roles = "User,Admin")]
-    public async Task<ActionResult<List<TrackDTO.TrackResponseDTO>>> GetTracks()    {
+    public async Task<ActionResult<List<TrackDto.TrackResponseDTO>>> GetTracks()    {
         var result = await _trackService.GetAllTracksAsync();
         return Ok(result);
     }
     
     [HttpGet("{id}")]
     [Authorize(Roles = "User,Admin")]
-    public async Task<ActionResult<TrackDTO.TrackResponseDTO>> GetTrack(int id)   {
+    public async Task<ActionResult<TrackDto.TrackResponseDTO>> GetTrack(int id)   {
         var dto = await _trackService.GetTrackAsync(id);
         return dto is null ? NotFoundProblem("Track not found") : Ok(dto);
     }
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> CreateTrack(TrackDTO.TrackCreateRequestDTO request)
+    public async Task<IActionResult> CreateTrack(TrackDto.TrackCreateRequestDTO request)
     {
         var dto = await _trackService.CreateTrackAsync(request);
         if (dto is null)
@@ -44,7 +45,7 @@ public class TrackController : ApiControllerBase
 
     [HttpPost("bulk")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> BulkCreateTracks(List<TrackDTO.TrackCreateRequestDTO> request)
+    public async Task<IActionResult> BulkCreateTracks(List<TrackDto.TrackCreateRequestDTO> request)
     {
         var result = await _trackService.CreateTracksAsync(request);
         if (result is null)
@@ -54,17 +55,45 @@ public class TrackController : ApiControllerBase
 
     [HttpPatch("{id}")]
     [Authorize(Roles = "User,Admin")]
-    public async Task<IActionResult> UpdateTrack(int id, TrackDTO.TrackUpdateRequestDTO request)
+    public async Task<IActionResult> UpdateTrack(int id, TrackDto.UpdateTrackRequestDto request)
     {
-        var success = await _trackService.UpdateTrackAsync(id, request);
-        return success ? NoContent() : NotFoundProblem("Track not found");
+        var result = await _trackService.UpdateTrackAsync(id, request);
+        if (result.Status == TrackStatus.NotFound)
+            return NotFoundProblem("Track not found");
+        if (result.Status == TrackStatus.InvalidId)
+            return BadRequestProblem("Invalid Id");
+        if (result.Status == TrackStatus.InvalidAlbumId)
+            return BadRequestProblem("Invalid album id");
+        if (result.Status == TrackStatus.InvalidRequest)
+            return BadRequestProblem("Invalid request");
+        if (result.Status == TrackStatus.InvalidTitle)
+            return BadRequestProblem("Invalid title");
+        if (result.Status == TrackStatus.InvalidDuration)
+            return BadRequestProblem("Invalid duration");
+        if (result.Status == TrackStatus.InvalidTrackNumber)
+            return BadRequestProblem("Invalid track number");
+        if (result.Status == TrackStatus.AlbumNotFound)
+            return BadRequestProblem("Album not found");
+        return NoContent();    
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteTrack(int id)
     {
-        var sucess = await _trackService.DeleteTrackAsync(id);
-        return sucess ? NoContent() : NotFoundProblem("Track not found");
+        var result = await _trackService.DeleteTrackAsync(id);
+        if (result.Status == TrackStatus.NotFound)
+            return NotFoundProblem("Track not found");
+        if (result.Status == TrackStatus.InvalidTitle)
+            return BadRequestProblem("Invalid title");
+        if (result.Status == TrackStatus.InvalidDuration)
+            return BadRequestProblem("Invalid duration");
+        if (result.Status == TrackStatus.InvalidTrackNumber)
+            return BadRequestProblem("Invalid track number");
+        if (result.Status == TrackStatus.AlbumNotFound)
+            return BadRequestProblem("Album not found");
+        if (result.Status == TrackStatus.InvalidId)
+            return BadRequestProblem("Invalid track ID");
+        return NoContent(); 
     }
 }

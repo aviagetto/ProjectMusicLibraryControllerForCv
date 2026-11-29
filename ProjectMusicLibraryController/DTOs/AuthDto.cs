@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ProjectMusicLibraryController.DTOs;
 
-public class AuthDTO
+public class AuthDto
 {
     public class RegisterRequestDTO
     {

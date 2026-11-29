@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace ProjectMusicLibraryController.Controllers.Base;
 
 [ApiController]
-[Route("/api/[controller]")]
 public abstract class ApiControllerBase : ControllerBase
 {
     protected ObjectResult NotFoundProblem(string detail)

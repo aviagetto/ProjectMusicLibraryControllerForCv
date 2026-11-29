@@ -4,9 +4,19 @@ namespace ProjectMusicLibraryController.Interfaces;
 
 public interface IGenreService
 {
-    Task<GenreDTO.GenreResponseDTO?> GetGenreAsync(int id);
-    Task<List<GenreDTO.GenreResponseDTO>> GetAllGenresAsync();
-    Task<GenreDTO.GenreResponseDTO?> CreateGenreAsync(GenreDTO.GenreCreateRequestDTO request);
-    Task<bool> UpdateGenreAsync(int id, GenreDTO.GenreUpdateRequestDTO request);
-    Task<bool> DeleteGenreAsync(int id);
+    Task<GenreDto.GenreResponseDTO?> GetGenreAsync(int id);
+    Task<List<GenreDto.GenreResponseDTO>> GetAllGenresAsync();
+    Task<GenreDto.GenreResponseDTO?> CreateGenreAsync(GenreDto.GenreCreateRequestDTO request);
+    Task<GenreResult> UpdateGenreAsync(int id, GenreDto.GenreUpdateRequestDto request);
+    Task<GenreResult> DeleteGenreAsync(int id);
+}
+public record GenreResult(GenreStatus Status, string? Token = null);
+
+public enum GenreStatus
+{
+    Ok,
+    NotFound,
+    InvalidName,
+    InvalidRequest,
+    InvalidId
 }

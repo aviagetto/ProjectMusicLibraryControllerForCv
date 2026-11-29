@@ -19,7 +19,7 @@ public class AuthController : ApiControllerBase
 
 
     [HttpPost("register")]
-    public async Task<IActionResult> RegisterUser(AuthDTO.RegisterRequestDTO registerRequest)
+    public async Task<IActionResult> RegisterUser(AuthDto.RegisterRequestDTO registerRequest)
     {
         var dto = await _authService.RegisterUserAsync(registerRequest);
         if (dto.Status == AuthStatus.UsernameTaken)
@@ -28,17 +28,25 @@ public class AuthController : ApiControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(AuthDTO.LoginRequestDTO loginRequest)
+    public async Task<IActionResult> Login(AuthDto.LoginRequestDTO loginRequest)
     {
         var dto = await _authService.LoginAsync(loginRequest);
+        if (dto is null)
+            return BadRequestProblem("Invalid username or password");
         if (dto.Status == AuthStatus.InvalidCredentials)
             return UnauthorizedProblem("Invalid credentials");
+        if (dto.Status == AuthStatus.UserNotFound)
+            return NotFoundProblem("User not found");
+        if (dto.Status == AuthStatus.InvalidRole)
+            return BadRequestProblem("Invalid role");
+        if (dto.Status == AuthStatus.UsernameTaken)
+            return ConflictProblem("Username is already taken");
         return Ok(new {token = dto.Token});
     }
 
     [HttpPatch("users/{id}/role")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> UpdateUserRole(int id, AuthDTO.UpdateRoleRequestDTO updateRequest)
+    public async Task<IActionResult> UpdateUserRole(int id, AuthDto.UpdateRoleRequestDTO updateRequest)
     {
         var dto = await _authService.UpdateRoleAsync(updateRequest, id);
         if (dto.Status == AuthStatus.UserNotFound)
