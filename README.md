@@ -1,4 +1,4 @@
-<img width="1463" height="741" alt="image" src="https://github.com/user-attachments/assets/a231d219-348f-4d29-8daf-0bdd1937d762" /># Project Music Library API
+# Project Music Library API
 
 A versioned ASP.NET Core REST API for managing a music library. It supports artists, albums, genres, tracks, artist–genre relationships, and JWT-based authentication with role-based authorization.
 
